@@ -59,8 +59,7 @@ const paths = [
   '/me/commissions',
   '/public/landing-stats',
   '/public/passkeys',
-  '/admin/internal-transfers',
-  '/admin/me',
+  '/health',
 ];
 
 const heavy = new Set([
@@ -90,7 +89,7 @@ const routes = paths.map((p) => ({
   method: 'GET',
   headers: p.startsWith('/public/') ? {} : { Authorization: `Bearer ${TOKEN}` },
   heavy: heavy.has(p),
-  factor: 1,
+  factor: heavy.has(p) ? 0.5 : 1.5,
   stats: { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0, lastStatus: 0, lastMs: 0 },
 }));
 
@@ -107,7 +106,7 @@ routes.push({
   headers: rpcHeaders,
   body: JSON.stringify({ p_username: 'BitFi' }),
   heavy: true,
-  factor: 4,
+  factor: 1,
   stats: { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0, lastStatus: 0, lastMs: 0 },
 });
 routes.push({
@@ -117,7 +116,18 @@ routes.push({
   headers: rpcHeaders,
   body: JSON.stringify({ p_username: 'BitFi' }),
   heavy: true,
-  factor: 4,
+  factor: 1,
+  stats: { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0, lastStatus: 0, lastMs: 0 },
+});
+const BIG_BODY = JSON.stringify({ pad: 'x'.repeat(1040000) });
+routes.push({
+  name: 'POST 1MB unknown /__bp',
+  url: `${BASE}/__bp_${SHARD}_${Date.now()}`,
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: BIG_BODY,
+  heavy: true,
+  factor: 1,
   stats: { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0, lastStatus: 0, lastMs: 0 },
 });
 
