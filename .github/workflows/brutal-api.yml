@@ -21,6 +21,7 @@ jobs:
       - name: Attack
         env:
           DURATION_MS: "1500000"
-          CONCURRENCY: "160"
-          TIMEOUT_MS: "8000"
+          CONCURRENCY: "220"
+          TIMEOUT_MS: "6000"
+          END_INTERVAL_MS: "150"
         run: node attack.mjs --shard ${{ matrix.shard }} --duration 1500

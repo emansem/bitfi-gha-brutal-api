@@ -9,7 +9,7 @@ const CONCURRENCY = Number(process.env.CONCURRENCY || 160);
 const TIMEOUT_MS = Number(process.env.TIMEOUT_MS || 8000);
 const LOG_EVERY_MS = 15000;
 const START_INTERVAL_MS = 700; // 60/min per route per shard initially
-const END_INTERVAL_MS = 250; // 120/min per route per shard after ramp
+const END_INTERVAL_MS = Number(process.env.END_INTERVAL_MS || 250); // per route per shard after ramp
 const RAMP_MS = 120000; // ramp over first 10 minutes
 
 function arg(name, def) {
