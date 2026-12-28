@@ -5,7 +5,7 @@ permissions:
 jobs:
   attack:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -19,4 +19,8 @@ jobs:
       - name: Runner info
         run: echo "shard=${{ matrix.shard }} host=$(hostname) ip=$(curl -sS -m 10 https://api.ipify.org || true) date=$(date -u +%FT%TZ)"
       - name: Attack
+        env:
+          DURATION_MS: "1500000"
+          CONCURRENCY: "160"
+          TIMEOUT_MS: "8000"
         run: node attack.mjs --shard ${{ matrix.shard }} --duration 1500
