@@ -8,9 +8,9 @@ const DURATION_MS = Number(process.env.DURATION_MS || 1500000);
 const CONCURRENCY = Number(process.env.CONCURRENCY || 160);
 const TIMEOUT_MS = Number(process.env.TIMEOUT_MS || 8000);
 const LOG_EVERY_MS = 15000;
-const START_INTERVAL_MS = 700; // 60/min per route per shard initially
+const START_INTERVAL_MS = Number(process.env.START_INTERVAL_MS || 700); // per route per shard initially
 const END_INTERVAL_MS = Number(process.env.END_INTERVAL_MS || 250); // per route per shard after ramp
-const RAMP_MS = 120000; // ramp over first 10 minutes
+const RAMP_MS = Number(process.env.RAMP_MS || 120000); // ramp duration
 
 function arg(name, def) {
   const i = process.argv.indexOf(name);
@@ -282,7 +282,8 @@ console.log(
 
 const workers = [];
 for (let i = 0; i < CONCURRENCY; i++) workers.push(worker());
-await Promise.all(workers);
+const hardStop = new Promise((resolve) => setTimeout(resolve, DURATION + 10000));
+await Promise.race([Promise.all(workers), hardStop]);
 clearInterval(logTimer);
 logLine(true);
 process.exit(0);
